@@ -1,0 +1,11 @@
+<resources>
+    <style name="Theme.FileManager" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/background</item>
+        <item name="android:colorPrimary">#007AFF</item>
+        <item name="android:colorAccent">#34C759</item>
+        <item name="android:colorBackground">@color/background</item>
+        <item name="android:textColorPrimary">#1D1D1F</item>
+        <item name="android:textColorSecondary">#6E6E73</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+</resources>
