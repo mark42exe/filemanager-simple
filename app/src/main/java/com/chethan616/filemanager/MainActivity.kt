@@ -45,7 +45,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
-import detectTapGestures
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
@@ -319,10 +318,10 @@ fun FileBrowserScreen(viewModel: FileBrowserViewModel, onItemClick: (FileItem) -
 
     Column(modifier = androidx.compose.ui.Modifier.fillMaxSize()) {
         Box(modifier = androidx.compose.ui.Modifier.fillMaxWidth().height(56.dp).background(Color.White.copy(alpha = 0.3f)).padding(8.dp, 12.dp)) {
-            Row(modifier = androidx.compose.ui.Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = CenterVertically) {
+            Row(modifier = androidx.compose.ui.Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 if (currentPath != null) GlassBackButton(onClick = { viewModel.navigateUp() }) else Box(modifier = androidx.compose.ui.Modifier.size(44.dp))
                 if (showSelection) Text("${selectedItems.size} selected", style = TextStyle(fontWeight = FontWeight.Bold, fontSize = 22.sp)) else if (currentPath != null) Text(currentPath?.lastPathSegment ?: "Files", style = TextStyle(fontWeight = FontWeight.Bold, fontSize = 22.sp), maxLines = 1, overflow = androidx.compose.ui.text.TextOverflow.Ellipsis) else Text("File Manager", style = TextStyle(fontWeight = FontWeight.Bold, fontSize = 22.sp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = CenterVertically) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     if (!showSelection && !showSearch) GlassCircle(onClick = { searchText = ""; viewModel.search(""); showSearch = true }) { Icon(Icons.Filled.Search, contentDescription = "Search", tint = Color.Black, modifier = androidx.compose.ui.Modifier.size(24.dp)) }
                     if (!showSelection && !showSearch) GlassCircle(onClick = { showSortMenu = true }) { Icon(Icons.Filled.Sort, contentDescription = "Sort", tint = Color.Black, modifier = androidx.compose.ui.Modifier.size(24.dp)) }
                     if (showSelection) GlassCircle(tint = Color.Red, onClick = { }) { Icon(Icons.Filled.Delete, contentDescription = "Delete", tint = Color.White, modifier = androidx.compose.ui.Modifier.size(24.dp)) }
@@ -332,7 +331,7 @@ fun FileBrowserScreen(viewModel: FileBrowserViewModel, onItemClick: (FileItem) -
 
         if (showSearch || searchQuery.isNotBlank()) {
             Box(modifier = androidx.compose.ui.Modifier.fillMaxWidth().padding(12.dp, 8.dp).background(Color.White.copy(alpha = 0.3f))) {
-                Row(modifier = androidx.compose.ui.Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = CenterVertically) {
+                Row(modifier = androidx.compose.ui.Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     GlassCircle(onClick = { showSearch = false; searchText = ""; viewModel.search("") }) { Icon(Icons.Filled.ArrowBack, contentDescription = "Cancel", tint = Color.Black, modifier = androidx.compose.ui.Modifier.size(24.dp)) }
                     TextField(value = searchText, onValueChange = { searchText = it; viewModel.search(it) }, modifier = androidx.compose.ui.Modifier.fillMaxWidth().height(40.dp).background(Color.White.copy(alpha = 0.5f), RoundedCornerShape(16.dp)).padding(12.dp), placeholder = { Text("Search...", style = TextStyle(color = Color.Gray)) }, singleLine = true, colors = TextFieldDefaults.colors(focusedContainerColor = Color.Transparent, unfocusedContainerColor = Color.Transparent, disabledContainerColor = Color.Transparent, focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent, disabledIndicatorColor = Color.Transparent, focusedTextColor = Color.Black, unfocusedTextColor = Color.Black, focusedPlaceholderColor = Color.Gray, unfocusedPlaceholderColor = Color.Gray, cursorColor = Color.Blue))
                 }
@@ -359,7 +358,7 @@ fun FileBrowserScreen(viewModel: FileBrowserViewModel, onItemClick: (FileItem) -
 
         if (showSelection) {
             Box(modifier = androidx.compose.ui.Modifier.fillMaxWidth().background(Color.White.copy(alpha = 0.3f)).padding(12.dp, 8.dp).height(72.dp)) {
-                Row(modifier = androidx.compose.ui.Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = CenterVertically) {
+                Row(modifier = androidx.compose.ui.Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     GlassPill(onClick = { viewModel.selectAll() }) { Text(if (selectedItems.size == items.size) "Deselect all" else "Select all", style = TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 17.sp)) }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         GlassPill(tint = Color.Blue, onClick = { }) { Text("Copy", style = TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 17.sp)) }
@@ -377,7 +376,7 @@ fun FileBrowserScreen(viewModel: FileBrowserViewModel, onItemClick: (FileItem) -
                         FileBrowserViewModel.SortType.values().forEach { type ->
                             val isActive = sortType == type
                             androidx.compose.foundation.layout.Box(modifier = androidx.compose.ui.Modifier.fillMaxWidth().background(Color.White.copy(alpha = 0.5f), RoundedCornerShape(12.dp)).padding(12.dp)) {
-                                Row(modifier = androidx.compose.ui.Modifier.fillMaxWidth().padding(16.dp, 12.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = CenterVertically) {
+                                Row(modifier = androidx.compose.ui.Modifier.fillMaxWidth().padding(16.dp, 12.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                                     Text(type.name, style = TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 15.sp))
                                     if (isActive) Icon(Icons.Filled.Check, contentDescription = "Selected", tint = Color.Blue, modifier = androidx.compose.ui.Modifier.size(20.dp))
                                 }
