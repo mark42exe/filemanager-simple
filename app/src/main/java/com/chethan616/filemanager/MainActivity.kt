@@ -44,17 +44,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.PorterDuff
-import androidx.compose.ui.graphics.PorterDuffColorFilter
 import androidx.compose.ui.input.pointer.pointerInput
+import detectTapGestures
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.Alignment.CenterVertically
-import androidx.compose.foundation.layout.Arrangement.spacedBy
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
@@ -240,7 +238,7 @@ class FileBrowserViewModel(private val repository: FileRepository) : androidx.li
 }
 
 @Composable
-fun GlassCircle(modifier: androidx.compose.ui.Modifier = androidx.compose.ui.Modifier, tint: Color = Color.Transparent, onClick: () -> Unit, content: @Composable () -> Unit) {
+fun GlassCircle(modifier: androidx.compose.ui.Modifier = androidx.compose.ui.Modifier, tint: Color = Color.Transparent, onClick: () -> Unit, content: @Composable androidx.compose.foundation.layout.BoxScope.() -> Unit) {
     Box(modifier = modifier.size(44.dp).clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.2f), RoundedCornerShape(50)).pointerInput(Unit) {
         androidx.compose.foundation.gestures.detectTapGestures(onTap = { onClick() })
     }, contentAlignment = Alignment.Center, content = content)
@@ -264,7 +262,7 @@ fun GlassChip(modifier: androidx.compose.ui.Modifier = androidx.compose.ui.Modif
     Box(modifier = modifier.height(32.dp).padding(horizontal = 12.dp).clip(RoundedCornerShape(50)).background(bgColor, RoundedCornerShape(50)).pointerInput(Unit) {
         androidx.compose.foundation.gestures.detectTapGestures(onTap = { onClick() })
     }, contentAlignment = Alignment.Center) {
-        CompositionLocalProvider(LocalTextColor provides contentColor, content = content)
+        CompositionLocalProvider(LocalContentColor provides contentColor, content = content)
     }
 }
 
@@ -288,10 +286,10 @@ fun OutlinedFileCard(modifier: androidx.compose.ui.Modifier = androidx.compose.u
             },
         contentAlignment = Alignment.CenterStart
     ) {
-        Row(modifier = androidx.compose.ui.Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = CenterVertically) {
+        Row(modifier = androidx.compose.ui.Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(modifier = androidx.compose.ui.Modifier.size(40.dp), contentAlignment = Alignment.Center) { icon() }
             Column(modifier = androidx.compose.ui.Modifier.weight(1f)) {
-                Text(name, style = TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 17.sp), maxLines = 1, overflow = androidx.compose.ui.text.TextOverflow.Ellipsis)
+                Text(name, style = TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 17.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(size, style = TextStyle(fontSize = 13.sp, color = Color.Gray))
                     Text("·", style = TextStyle(fontSize = 13.sp, color = Color.Gray))
@@ -323,7 +321,7 @@ fun FileBrowserScreen(viewModel: FileBrowserViewModel, onItemClick: (FileItem) -
         Box(modifier = androidx.compose.ui.Modifier.fillMaxWidth().height(56.dp).background(Color.White.copy(alpha = 0.3f)).padding(8.dp, 12.dp)) {
             Row(modifier = androidx.compose.ui.Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = CenterVertically) {
                 if (currentPath != null) GlassBackButton(onClick = { viewModel.navigateUp() }) else Box(modifier = androidx.compose.ui.Modifier.size(44.dp))
-                if (showSelection) Text("${selectedItems.size} selected", style = TextStyle(fontWeight = FontWeight.Bold, fontSize = 22.sp)) else if (currentPath != null) Text(currentPath.lastPathSegment ?: "Files", style = TextStyle(fontWeight = FontWeight.Bold, fontSize = 22.sp), maxLines = 1, overflow = androidx.compose.ui.text.TextOverflow.Ellipsis) else Text("File Manager", style = TextStyle(fontWeight = FontWeight.Bold, fontSize = 22.sp))
+                if (showSelection) Text("${selectedItems.size} selected", style = TextStyle(fontWeight = FontWeight.Bold, fontSize = 22.sp)) else if (currentPath != null) Text(currentPath?.lastPathSegment ?: "Files", style = TextStyle(fontWeight = FontWeight.Bold, fontSize = 22.sp), maxLines = 1, overflow = androidx.compose.ui.text.TextOverflow.Ellipsis) else Text("File Manager", style = TextStyle(fontWeight = FontWeight.Bold, fontSize = 22.sp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = CenterVertically) {
                     if (!showSelection && !showSearch) GlassCircle(onClick = { searchText = ""; viewModel.search(""); showSearch = true }) { Icon(Icons.Filled.Search, contentDescription = "Search", tint = Color.Black, modifier = androidx.compose.ui.Modifier.size(24.dp)) }
                     if (!showSelection && !showSearch) GlassCircle(onClick = { showSortMenu = true }) { Icon(Icons.Filled.Sort, contentDescription = "Sort", tint = Color.Black, modifier = androidx.compose.ui.Modifier.size(24.dp)) }
