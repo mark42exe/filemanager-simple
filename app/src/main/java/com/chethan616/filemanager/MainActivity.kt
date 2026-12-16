@@ -237,7 +237,7 @@ private fun StorageCard(used: Long, total: Long) {
                 Spacer(Modifier.weight(1f))
                 Text("${(fraction * 100).toInt()}%", color = Accent, fontWeight = FontWeight.Bold)
             }
-            LinearProgressIndicator(progress = { fraction }, Modifier.fillMaxWidth().padding(top = 12.dp).height(7.dp), color = Accent, trackColor = Canvas)
+            LinearProgressIndicator(progress = fraction, modifier = Modifier.fillMaxWidth().padding(top = 12.dp).height(7.dp), color = Accent, trackColor = Canvas)
             Text("${formatSize(used)} used · ${formatSize(total)} total", color = Muted, fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))
         }
     }
