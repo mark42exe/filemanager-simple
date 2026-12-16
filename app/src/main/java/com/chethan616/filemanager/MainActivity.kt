@@ -1,6 +1,7 @@
 package com.chethan616.filemanager
 
 import android.content.Context
+import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
@@ -9,6 +10,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -33,7 +35,7 @@ import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.livedata.observeAsState
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -55,14 +57,18 @@ import androidx.compose.ui.Alignment.CenterVertically
 import androidx.compose.foundation.layout.Arrangement.spacedBy
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Sort
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.text.LocalTextColor
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.compose.material3.LocalContentColor
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -247,7 +253,7 @@ fun GlassPill(modifier: androidx.compose.ui.Modifier = androidx.compose.ui.Modif
     Box(modifier = modifier.height(44.dp).fillMaxWidth().clip(RoundedCornerShape(50)).background(backgroundColor, RoundedCornerShape(50)).pointerInput(Unit) {
         androidx.compose.foundation.gestures.detectTapGestures(onTap = { if (enabled) onClick() })
     }, contentAlignment = Alignment.Center) {
-        CompositionLocalProvider(LocalTextColor provides contentColor, content = content)
+        CompositionLocalProvider(LocalContentColor provides contentColor, content = content)
     }
 }
 
@@ -299,14 +305,14 @@ fun OutlinedFileCard(modifier: androidx.compose.ui.Modifier = androidx.compose.u
 
 @Composable
 fun FileBrowserScreen(viewModel: FileBrowserViewModel, onItemClick: (FileItem) -> Unit) {
-    val items by viewModel.items.observeAsState(emptyList())
-    val isLoading by viewModel.isLoading.observeAsState(false)
-    val currentPath by viewModel.currentPath.observeAsState<Uri?>(null)
-    val selectedItems by viewModel.selectedItems.observeAsState(emptySet())
-    val isSearching by viewModel.isSearching.observeAsState(false)
-    val searchQuery by viewModel.searchQuery.observeAsState("")
-    val sortType by viewModel.sortType.observeAsState(FileBrowserViewModel.SortType.Name)
-    val sortAscending by viewModel.sortAscending.observeAsState(true)
+    val items by viewModel.items.collectAsState()
+    val isLoading by viewModel.isLoading.collectAsState()
+    val currentPath by viewModel.currentPath.collectAsState()
+    val selectedItems by viewModel.selectedItems.collectAsState()
+    val isSearching by viewModel.isSearching.collectAsState()
+    val searchQuery by viewModel.searchQuery.collectAsState()
+    val sortType by viewModel.sortType.collectAsState()
+    val sortAscending by viewModel.sortAscending.collectAsState()
 
     val showSelection = selectedItems.isNotEmpty()
     var showSearch by androidx.compose.runtime.remember { mutableStateOf(false) }
@@ -330,7 +336,7 @@ fun FileBrowserScreen(viewModel: FileBrowserViewModel, onItemClick: (FileItem) -
             Box(modifier = androidx.compose.ui.Modifier.fillMaxWidth().padding(12.dp, 8.dp).background(Color.White.copy(alpha = 0.3f))) {
                 Row(modifier = androidx.compose.ui.Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = CenterVertically) {
                     GlassCircle(onClick = { showSearch = false; searchText = ""; viewModel.search("") }) { Icon(Icons.Filled.ArrowBack, contentDescription = "Cancel", tint = Color.Black, modifier = androidx.compose.ui.Modifier.size(24.dp)) }
-                    TextField(value = searchText, onValueChange = { searchText = it; viewModel.search(it) }, modifier = androidx.compose.ui.Modifier.fillMaxWidth().height(40.dp).background(Color.White.copy(alpha = 0.5f), RoundedCornerShape(16.dp)).padding(12.dp), placeholder = { Text("Search...", style = TextStyle(color = Color.Gray)) }, singleLine = true, colors = TextFieldDefaults.textFieldColors(containerColor = Color.Transparent, focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent, disabledIndicatorColor = Color.Transparent, textColor = Color.Black, placeholderColor = Color.Gray, cursorColor = Color.Blue))
+                    TextField(value = searchText, onValueChange = { searchText = it; viewModel.search(it) }, modifier = androidx.compose.ui.Modifier.fillMaxWidth().height(40.dp).background(Color.White.copy(alpha = 0.5f), RoundedCornerShape(16.dp)).padding(12.dp), placeholder = { Text("Search...", style = TextStyle(color = Color.Gray)) }, singleLine = true, colors = TextFieldDefaults.colors(focusedContainerColor = Color.Transparent, unfocusedContainerColor = Color.Transparent, disabledContainerColor = Color.Transparent, focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent, disabledIndicatorColor = Color.Transparent, focusedTextColor = Color.Black, unfocusedTextColor = Color.Black, focusedPlaceholderColor = Color.Gray, unfocusedPlaceholderColor = Color.Gray, cursorColor = Color.Blue))
                 }
             }
         }
@@ -387,14 +393,37 @@ fun FileBrowserScreen(viewModel: FileBrowserViewModel, onItemClick: (FileItem) -
 }
 
 class MainActivity : ComponentActivity() {
-    private val viewModel: FileBrowserViewModel by viewModel { FileBrowserViewModel(FileRepository(this)) }
+    private val viewModel: FileBrowserViewModel by viewModels {
+        object : ViewModelProvider.Factory {
+            @Suppress("UNCHECKED_CAST")
+            override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
+                if (modelClass.isAssignableFrom(FileBrowserViewModel::class.java)) {
+                    return FileBrowserViewModel(FileRepository(applicationContext)) as T
+                }
+                throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
+            }
+        }
+    }
 
     override fun onCreate(savedInstanceState: android.os.Bundle?) {
         super.onCreate(savedInstanceState)
+        setContent {
+            androidx.compose.material3.MaterialTheme {
+                AppNavHost(viewModel)
+            }
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && !Environment.isExternalStorageManager()) {
             val intent = Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION)
             intent.data = Uri.parse("package:$packageName")
             startActivity(intent)
+        } else {
+            viewModel.loadRoots()
+        }
+    }
+    override fun onResume() {
+        super.onResume()
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R || Environment.isExternalStorageManager()) {
+            viewModel.loadRoots()
         }
     }
 }
